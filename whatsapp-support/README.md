@@ -33,7 +33,7 @@
 | `functions/resolve-app` | מזהה איזו אפליקציה נבחרה (גם מטקסט חופשי) |
 | `functions/route-topic` | מנתב לפי הנושא (גם מטקסט חופשי) |
 | `functions/faq-answer` | תשובות מוכנות לשאלות נפוצות, לכל אפליקציה |
-| `functions/create-ticket` | פותח פנייה: מספר, שמירה ב-KV והעברה ל-Webhook |
+| `functions/create-ticket` | פותח פנייה: מספר, שמירה ב-KV, הגבלת ספאם והעברה ל-Webhook |
 | `tests/functions.test.js` | בדיקות לכל הפונקציות (`npm test`) |
 
 ## הפעלה — צעד אחר צעד
@@ -45,7 +45,8 @@
 
 ### 2. התקנה וחיבור הפרויקט
 ```bash
-cd whatsapp-support
+git clone https://github.com/maor169/keyquest-whatsapp-support.git
+cd keyquest-whatsapp-support
 npm install
 npx kapso login
 npx kapso link --project <project-id>
@@ -70,8 +71,9 @@ node ~/.claude/skills/automate-whatsapp/scripts/project-event-definitions.js cre
 ```
 
 ### 5. (רשות) קבלת הפניות בגיליון, ב-Slack או במייל
-יוצרים Webhook ב-Make, ב-Zapier או ב-Google Apps Script, ושומרים את הכתובת שלו
-כ-secret בשם `TICKET_WEBHOOK_URL` בהגדרות הפונקציה `create-ticket` ב-Kapso.
+יוצרים Webhook ב-Make, ב-Zapier או ב-Google Apps Script, ושומרים את הכתובת שלו (חייבת להתחיל ב-`https://`)
+כ-secret בשם `TICKET_WEBHOOK_URL` בהגדרות הפונקציה `create-ticket` ב-Kapso. מומלץ להוסיף גם secret
+בשם `TICKET_WEBHOOK_SECRET` (מחרוזת אקראית ארוכה), ולבדוק בצד המקבל שהכותרת `X-Ticket-Secret` תואמת.
 כל פנייה תישלח אליו כ-JSON עם מספר פנייה, אפליקציה, תיאור, מכשיר, טלפון ושם הלקוח.
 כדי לשמור פניות גם ב-KV של Kapso, מחברים KV לפונקציה.
 
@@ -88,6 +90,18 @@ npm run push        # העלאה ל-Kapso
 - **מידע חדש על אפליקציה**: עורכים את `knowledge.js`, ואם צריך גם את `functions/faq-answer/index.js`.
   אחר כך מריצים `npm test && npm run push`.
 - **תקלות בייצור**: הסקיל `observe-whatsapp` מחפש בלוגים, בהודעות שלא נמסרו וב-webhooks שנכשלו.
+
+## אבטחה
+- **אין סודות בקוד.** מפתח ה-API של Kapso נשמר רק אצלך (`kapso login` שומר אותו ב-`~/.kapso`),
+  וכתובת ה-Webhook והסוד שלה נשמרים כ-secrets בהגדרות הפונקציה ב-Kapso. `.gitignore` חוסם קבצי `.env` ומפתחות.
+- **הפונקציות פרטיות** (`public_endpoint: false`), ורק Kapso יכול להפעיל אותן.
+- **עוזר ה-AI מוגבל:** מה שהלקוח כותב לא נכנס להנחיות של הסוכן. הסוכן מתייחס לכל הודעה כמידע ולא כפקודה,
+  אין לו גישה לחשבונות או לתשלומים, והוא לא מבקש סיסמאות, קודים או פרטי אשראי.
+- **הגנה מספאם:** עד 5 פניות ביום לכל מספר טלפון (כשמחובר KV), ועד 2 פניות בשיחה דרך הסוכן.
+- **Webhook:** רק HTTPS, בלי מעקב אחרי הפניות (redirects), עם timeout של 5 שניות. אם מגדירים
+  `TICKET_WEBHOOK_SECRET`, הוא נשלח בכותרת `X-Ticket-Secret`, וכדאי שהצד המקבל יבדוק אותו.
+- **CI** מריץ בדיקות, `npm audit` ובנייה בכל push. **Dependabot** מעדכן תלויות כל שבוע.
+- הריפו **פרטי**. לא מפרסמים אותו ולא מעבירים את התיקייה לריפו הציבורי של מדיניות הפרטיות.
 
 ## פרטיות
 הבוט שומר את מספר הטלפון ואת שם הפרופיל של הלקוח בפניות. כדאי להוסיף למדיניות הפרטיות

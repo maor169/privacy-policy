@@ -82,7 +82,7 @@ test("faq-answer: every app and topic has an answer", async () => {
 
 test("create-ticket: workflow node mode stores in KV and forwards", async () => {
   const stored = {};
-  const env = { KV: { put: async (k, v) => { stored[k] = JSON.parse(v); } }, TICKET_WEBHOOK_URL: "https://hook.test/x" };
+  const env = { KV: { get: async () => null, put: async (k, v) => { stored[k] = JSON.parse(v); } }, TICKET_WEBHOOK_URL: "https://hook.test/x" };
   const realFetch = globalThis.fetch;
   let posted;
   globalThis.fetch = async (url, init) => { posted = JSON.parse(init.body); return new Response("ok"); };
@@ -110,4 +110,52 @@ test("create-ticket: long text is clipped for emit_event limits", async () => {
   const out = await run("create-ticket", ctx({ bug_description: "א".repeat(5000) }));
   assert.ok(Buffer.byteLength(out.vars.ticket_summary) <= 1024);
   assert.ok(out.vars.ticket_summary.endsWith("…"));
+});
+
+function memoryKV() {
+  const data = {};
+  return { data, get: async (k) => data[k] ?? null, put: async (k, v) => { data[k] = v; } };
+}
+
+test("create-ticket: daily limit per phone returns the latest ticket and stops storing", async () => {
+  const KV = memoryKV();
+  const ids = [];
+  for (let i = 0; i < 7; i++) {
+    const out = await run("create-ticket", ctx({ bug_description: `bug ${i}` }), { KV });
+    ids.push(out.vars);
+  }
+  const stored = Object.keys(KV.data).filter((k) => k.startsWith("ticket:"));
+  assert.ok(stored.length <= 5, `stored ${stored.length}`);
+  assert.equal(ids[6].ticket_rate_limited, true);
+  assert.equal(ids[6].ticket_id, ids[4].ticket_id);
+  assert.equal(ids[0].ticket_rate_limited, false);
+});
+
+test("create-ticket: webhook must be https, gets the secret header, and no redirects", async () => {
+  const realFetch = globalThis.fetch;
+  const calls = [];
+  globalThis.fetch = async (url, init) => { calls.push({ url, init }); return new Response("ok"); };
+  try {
+    const insecure = await run("create-ticket", ctx({ bug_description: "x" }), { TICKET_WEBHOOK_URL: "http://hook.test" });
+    assert.equal(insecure.vars.ticket_forwarded, false);
+    assert.equal(calls.length, 0);
+
+    const out = await run("create-ticket", ctx({ bug_description: "x" }), { TICKET_WEBHOOK_URL: "https://hook.test", TICKET_WEBHOOK_SECRET: "s3cret" });
+    assert.equal(out.vars.ticket_forwarded, true);
+    assert.equal(calls[0].init.headers["X-Ticket-Secret"], "s3cret");
+    assert.equal(calls[0].init.redirect, "manual");
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
+
+test("create-ticket: a redirect from the webhook is not counted as delivered", async () => {
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response(null, { status: 302, headers: { Location: "https://elsewhere.test" } });
+  try {
+    const out = await run("create-ticket", ctx({ bug_description: "x" }), { TICKET_WEBHOOK_URL: "https://hook.test" });
+    assert.equal(out.vars.ticket_forwarded, false);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
 });

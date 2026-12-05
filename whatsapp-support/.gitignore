@@ -1,3 +1,12 @@
 node_modules/
-.kapso/credentials*
+# Secrets and local credentials: never commit
 .env
+.env.*
+*.pem
+*.key
+credentials*.json
+.kapso/credentials*
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
