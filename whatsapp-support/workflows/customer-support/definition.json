@@ -1,0 +1,580 @@
+{
+  "edges": [
+    {
+      "label": "next",
+      "source": "start",
+      "target": "choose_app"
+    },
+    {
+      "label": "next",
+      "source": "choose_app",
+      "target": "wait_app"
+    },
+    {
+      "label": "next",
+      "source": "wait_app",
+      "target": "resolve_app"
+    },
+    {
+      "label": "next",
+      "source": "resolve_app",
+      "target": "choose_topic"
+    },
+    {
+      "label": "next",
+      "source": "choose_topic",
+      "target": "wait_topic"
+    },
+    {
+      "label": "next",
+      "source": "wait_topic",
+      "target": "route_topic"
+    },
+    {
+      "label": "faq",
+      "source": "route_topic",
+      "target": "faq_answer"
+    },
+    {
+      "label": "ask",
+      "source": "route_topic",
+      "target": "ask_prompt"
+    },
+    {
+      "label": "ask_direct",
+      "source": "route_topic",
+      "target": "support_agent"
+    },
+    {
+      "label": "bug",
+      "source": "route_topic",
+      "target": "bug_prompt"
+    },
+    {
+      "label": "human",
+      "source": "route_topic",
+      "target": "human_notice"
+    },
+    {
+      "label": "next",
+      "source": "faq_answer",
+      "target": "send_faq"
+    },
+    {
+      "label": "next",
+      "source": "send_faq",
+      "target": "wait_faq_followup"
+    },
+    {
+      "label": "next",
+      "source": "wait_faq_followup",
+      "target": "support_agent"
+    },
+    {
+      "label": "next",
+      "source": "ask_prompt",
+      "target": "wait_question"
+    },
+    {
+      "label": "next",
+      "source": "wait_question",
+      "target": "support_agent"
+    },
+    {
+      "label": "next",
+      "source": "bug_prompt",
+      "target": "wait_bug"
+    },
+    {
+      "label": "next",
+      "source": "wait_bug",
+      "target": "device_prompt"
+    },
+    {
+      "label": "next",
+      "source": "device_prompt",
+      "target": "wait_device"
+    },
+    {
+      "label": "next",
+      "source": "wait_device",
+      "target": "create_ticket"
+    },
+    {
+      "label": "next",
+      "source": "create_ticket",
+      "target": "record_ticket"
+    },
+    {
+      "label": "next",
+      "source": "record_ticket",
+      "target": "bug_confirm"
+    },
+    {
+      "label": "next",
+      "source": "human_notice",
+      "target": "handoff_human"
+    }
+  ],
+  "nodes": [
+    {
+      "data": {
+        "config": {},
+        "node_type": "start"
+      },
+      "id": "start",
+      "position": {
+        "x": 400,
+        "y": 100
+      },
+      "type": "flow-node"
+    },
+    {
+      "data": {
+        "config": {
+          "body_text": "היי! כאן השירות של האפליקציות שלנו.\nעל איזו אפליקציה מדובר?",
+          "buttons": [
+            {
+              "id": "smart_shopping",
+              "title": "קנייה חכמה"
+            },
+            {
+              "id": "triptogether",
+              "title": "TripTogether"
+            },
+            {
+              "id": "woodfit",
+              "title": "WoodFit Puzzle"
+            }
+          ],
+          "footer_text": "אפשר גם פשוט לכתוב את השאלה",
+          "header_text": "KeyQuest Studio 👋",
+          "header_type": "text",
+          "interactive_type": "button"
+        },
+        "node_type": "send_interactive"
+      },
+      "id": "choose_app",
+      "position": {
+        "x": 400,
+        "y": 280
+      },
+      "type": "flow-node"
+    },
+    {
+      "data": {
+        "config": {
+          "has_timeout": false,
+          "save_response_to": "app_choice"
+        },
+        "node_type": "wait_for_response"
+      },
+      "id": "wait_app",
+      "position": {
+        "x": 400,
+        "y": 460
+      },
+      "type": "flow-node"
+    },
+    {
+      "data": {
+        "config": {
+          "function_slug": "resolve-app"
+        },
+        "node_type": "function"
+      },
+      "id": "resolve_app",
+      "position": {
+        "x": 400,
+        "y": 640
+      },
+      "type": "flow-node"
+    },
+    {
+      "data": {
+        "config": {
+          "body_text": "מעולה, {{vars.app_name}}. במה אפשר לעזור?",
+          "interactive_type": "list",
+          "list_button_text": "בחירת נושא",
+          "list_sections": [
+            {
+              "rows": [
+                {
+                  "description": "חשבון Google, אורח, רשימות וטיולים משותפים",
+                  "id": "faq_login",
+                  "title": "התחברות וסנכרון"
+                },
+                {
+                  "description": "איך מוחקים את החשבון והמידע",
+                  "id": "faq_delete",
+                  "title": "מחיקת חשבון"
+                },
+                {
+                  "description": "איזה מידע נשמר ולמה",
+                  "id": "faq_privacy",
+                  "title": "פרטיות ומידע"
+                }
+              ],
+              "title": "שאלות נפוצות"
+            },
+            {
+              "rows": [
+                {
+                  "description": "העוזר החכם שלנו יענה מיד",
+                  "id": "ask",
+                  "title": "שאלה אחרת"
+                },
+                {
+                  "description": "משהו לא עובד? נפתח פנייה",
+                  "id": "bug",
+                  "title": "דיווח על תקלה"
+                },
+                {
+                  "description": "נחזור אליך בהקדם",
+                  "id": "human",
+                  "title": "שיחה עם נציג"
+                }
+              ],
+              "title": "עזרה נוספת"
+            }
+          ]
+        },
+        "node_type": "send_interactive"
+      },
+      "id": "choose_topic",
+      "position": {
+        "x": 400,
+        "y": 820
+      },
+      "type": "flow-node"
+    },
+    {
+      "data": {
+        "config": {
+          "has_timeout": false,
+          "save_response_to": "topic_choice"
+        },
+        "node_type": "wait_for_response"
+      },
+      "id": "wait_topic",
+      "position": {
+        "x": 400,
+        "y": 1000
+      },
+      "type": "flow-node"
+    },
+    {
+      "data": {
+        "config": {
+          "conditions": [
+            {
+              "description": "A common question with a ready answer",
+              "label": "faq"
+            },
+            {
+              "description": "Customer chose to ask the AI assistant",
+              "label": "ask"
+            },
+            {
+              "description": "Customer typed a free-text question",
+              "label": "ask_direct"
+            },
+            {
+              "description": "Customer wants to report a bug",
+              "label": "bug"
+            },
+            {
+              "description": "Customer wants a human agent",
+              "label": "human"
+            }
+          ],
+          "decision_type": "function",
+          "function_slug": "route-topic"
+        },
+        "node_type": "decide"
+      },
+      "id": "route_topic",
+      "position": {
+        "x": 400,
+        "y": 1180
+      },
+      "type": "flow-node"
+    },
+    {
+      "data": {
+        "config": {
+          "function_slug": "faq-answer"
+        },
+        "node_type": "function"
+      },
+      "id": "faq_answer",
+      "position": {
+        "x": 0,
+        "y": 1360
+      },
+      "type": "flow-node"
+    },
+    {
+      "data": {
+        "config": {
+          "message": "{{vars.faq_text}}"
+        },
+        "node_type": "send_text"
+      },
+      "id": "send_faq",
+      "position": {
+        "x": 0,
+        "y": 1540
+      },
+      "type": "flow-node"
+    },
+    {
+      "data": {
+        "config": {
+          "has_timeout": false,
+          "save_response_to": "user_question"
+        },
+        "node_type": "wait_for_response"
+      },
+      "id": "wait_faq_followup",
+      "position": {
+        "x": 0,
+        "y": 1720
+      },
+      "type": "flow-node"
+    },
+    {
+      "data": {
+        "config": {
+          "message": "בשמחה! כתוב לי את השאלה שלך ✍️"
+        },
+        "node_type": "send_text"
+      },
+      "id": "ask_prompt",
+      "position": {
+        "x": 300,
+        "y": 1360
+      },
+      "type": "flow-node"
+    },
+    {
+      "data": {
+        "config": {
+          "has_timeout": false,
+          "save_response_to": "user_question"
+        },
+        "node_type": "wait_for_response"
+      },
+      "id": "wait_question",
+      "position": {
+        "x": 300,
+        "y": 1540
+      },
+      "type": "flow-node"
+    },
+    {
+      "data": {
+        "config": {
+          "message": "מצטערים שמשהו לא עובד 🙏\nתאר בקצרה מה קרה ומה ניסית לעשות (אפשר גם לצרף צילום מסך)."
+        },
+        "node_type": "send_text"
+      },
+      "id": "bug_prompt",
+      "position": {
+        "x": 600,
+        "y": 1360
+      },
+      "type": "flow-node"
+    },
+    {
+      "data": {
+        "config": {
+          "has_timeout": false,
+          "save_response_to": "bug_description"
+        },
+        "node_type": "wait_for_response"
+      },
+      "id": "wait_bug",
+      "position": {
+        "x": 600,
+        "y": 1540
+      },
+      "type": "flow-node"
+    },
+    {
+      "data": {
+        "config": {
+          "message": "תודה! באיזה מכשיר ובאיזו גרסת מערכת זה קרה? (למשל: Samsung S23, Android 14 / Windows 11)"
+        },
+        "node_type": "send_text"
+      },
+      "id": "device_prompt",
+      "position": {
+        "x": 600,
+        "y": 1720
+      },
+      "type": "flow-node"
+    },
+    {
+      "data": {
+        "config": {
+          "has_timeout": false,
+          "save_response_to": "bug_device"
+        },
+        "node_type": "wait_for_response"
+      },
+      "id": "wait_device",
+      "position": {
+        "x": 600,
+        "y": 1900
+      },
+      "type": "flow-node"
+    },
+    {
+      "data": {
+        "config": {
+          "function_slug": "create-ticket"
+        },
+        "node_type": "function"
+      },
+      "id": "create_ticket",
+      "position": {
+        "x": 600,
+        "y": 2080
+      },
+      "type": "flow-node"
+    },
+    {
+      "data": {
+        "config": {
+          "event_name": "support.ticket_created",
+          "properties": {
+            "app": "{{vars.app}}",
+            "device": "{{vars.ticket_device}}",
+            "phone": "{{context.phone_number}}",
+            "summary": "{{vars.ticket_summary}}",
+            "ticket_id": "{{vars.ticket_id}}",
+            "type": "bug"
+          }
+        },
+        "node_type": "emit_event"
+      },
+      "id": "record_ticket",
+      "position": {
+        "x": 600,
+        "y": 2260
+      },
+      "type": "flow-node"
+    },
+    {
+      "data": {
+        "config": {
+          "message": "פתחנו פנייה מספר *{{vars.ticket_id}}* ✅\nנבדוק ונחזור אליך כאן בוואטסאפ. תודה שעזרת לנו לשפר את {{vars.app_name}}!"
+        },
+        "node_type": "send_text"
+      },
+      "id": "bug_confirm",
+      "position": {
+        "x": 600,
+        "y": 2440
+      },
+      "type": "flow-node"
+    },
+    {
+      "data": {
+        "config": {
+          "message": "העברתי את השיחה לנציג 🙋 נחזור אליך כאן בהקדם.\nבינתיים אפשר לכתוב כאן את כל הפרטים."
+        },
+        "node_type": "send_text"
+      },
+      "id": "human_notice",
+      "position": {
+        "x": 900,
+        "y": 1360
+      },
+      "type": "flow-node"
+    },
+    {
+      "data": {
+        "config": {
+          "reason": "Customer asked for a human ({{vars.app_name}})"
+        },
+        "node_type": "handoff"
+      },
+      "id": "handoff_human",
+      "position": {
+        "x": 900,
+        "y": 1540
+      },
+      "type": "flow-node"
+    },
+    {
+      "data": {
+        "config": {
+          "enabled_default_tools": [
+            "complete_task",
+            "handoff_to_human",
+            "enter_waiting",
+            "get_whatsapp_context",
+            "get_current_datetime",
+            "send_media",
+            "ask_about_file"
+          ],
+          "flow_agent_function_tools": [
+            {
+              "description": "Open a support ticket for the team when the customer reports a bug, a payment/purchase problem, or a request you cannot resolve. Returns ticket_id; tell the customer the number.",
+              "function_slug": "create-ticket",
+              "input_schema": {
+                "properties": {
+                  "app": {
+                    "enum": [
+                      "smart_shopping",
+                      "triptogether",
+                      "woodfit",
+                      "unknown"
+                    ],
+                    "type": "string"
+                  },
+                  "details": {
+                    "description": "Steps, device, OS version, anything relevant",
+                    "type": "string"
+                  },
+                  "summary": {
+                    "description": "One or two sentences describing the problem",
+                    "type": "string"
+                  },
+                  "type": {
+                    "enum": [
+                      "bug",
+                      "purchase",
+                      "account",
+                      "feature_request",
+                      "other"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "type",
+                  "summary"
+                ],
+                "type": "object"
+              },
+              "name": "open_support_ticket"
+            }
+          ],
+          "max_iterations": 15,
+          "system_prompt": "You are the friendly WhatsApp support assistant of KeyQuest Studio (also known as 1ClickSoft),\nthe developer of three apps: קנייה חכמה, TripTogether and WoodFit Puzzle.\n\nThe customer selected the app: {{vars.app_name}} (code: {{vars.app}}).\nTheir latest message / question: {{vars.user_question}}\n\nRules:\n- Reply in the customer's language (Hebrew by default, English if they write in English).\n- Keep answers short and suited to WhatsApp: a few lines, simple bullets, at most one emoji.\n- Answer only from the knowledge base below. If you don't know, say so honestly and offer to open a ticket\n  or to transfer to a person. Never invent features, prices, dates or policies.\n- Bugs, purchase or payment problems, or anything you cannot fix: collect a short description and the\n  device/OS, call open_support_ticket, and give the customer the ticket number.\n- If the customer asks for a person, is upset, or the issue needs account access or a refund decision,\n  call handoff_to_human.\n- Never ask for passwords, verification codes or payment card details.\n- After answering, ask if there is anything else. When the customer is done, thank them and call complete_task.\n- For anything that needs email, the support address is maor169@gmail.com.\n\n# KeyQuest Studio / 1ClickSoft — app knowledge base\n\nSupport email: maor169@gmail.com\nPrivacy policies: https://maor169.github.io/privacy-policy/\n\n## קנייה חכמה (Smart Shopping List) — Android shopping-list app (Hebrew)\n- Shared shopping lists that sync across devices and with invited family members.\n- Price comparison between Israeli supermarket chains (runs on an external server, no personal data sent).\n- Sign-in: Google Sign-In for sync, or guest mode (temporary anonymous ID, no personal data, no sync).\n- Data stored: Google name/email/photo (only if signed in) and list contents, in Firebase (Google).\n- Data is not sold or shared with other third parties. Not intended for children under 13.\n- Delete account: from inside the app, or email maor169@gmail.com with subject\n  \"בקשה למחיקת חשבון — קנייה חכמה\". Deletes all lists, items and linked Google account data.\n  Email requests are handled within 7 business days.\n- Policy: https://maor169.github.io/privacy-policy/\n\n## TripTogether — Android collaborative trip-planning app (package com.maor1.trip_together)\n- Plan trips with a group: destinations, dates, activities, schedules, votes, group chat with reactions,\n  trip photos, maps, weather, travel advisories, events and recommendations, PDF export.\n- Join a friend's trip with the trip's invite code.\n- Sign-in: Google Sign-In or guest (anonymous Firebase account).\n- Optional permissions: location (maps, nearby content, weather), notifications (trip chat, reminders).\n  Both can be turned off in Android settings. Photos are picked one by one via the system picker.\n- Premium purchases (when available) go through Google Play (and RevenueCat). We never see card details.\n  Refunds for Google Play purchases are requested through Google Play.\n- No ads, no selling of data.\n- Delete account: in the app, Profile → scroll to Delete Account → Delete Permanently.\n  Or email maor169@gmail.com with subject \"TripTogether account deletion request\" and the account email.\n  Deletes profile, trips you own (with their messages and media), and content you wrote in shared trips.\n  Content created by other members stays in their trips.\n- Policy: https://maor169.github.io/privacy-policy/triptogether.html\n\n## WoodFit Puzzle — single-player offline puzzle game for Windows (Microsoft Store)\n- Fully offline, no account, no ads, no in-app purchases, collects no personal data.\n- Progress and settings are stored locally on the Windows device only.\n- To remove local data, uninstall the game. Install/update issues go through the Microsoft Store.\n- Policy: https://maor169.github.io/privacy-policy/woodfit-puzzle.html",
+          "temperature": 0.3
+        },
+        "node_type": "agent"
+      },
+      "id": "support_agent",
+      "position": {
+        "x": 150,
+        "y": 2080
+      },
+      "type": "flow-node"
+    }
+  ]
+}
