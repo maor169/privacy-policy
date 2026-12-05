@@ -1,0 +1,7 @@
+definition: definition.json
+name: KeyQuest Customer Support
+slug: customer-support
+status: draft
+triggers:
+  - active: true
+    triggerType: inbound_message

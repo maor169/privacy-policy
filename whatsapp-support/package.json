@@ -1,0 +1,23 @@
+{
+  "name": "keyquest-whatsapp-support",
+  "private": true,
+  "type": "module",
+  "description": "WhatsApp customer support for KeyQuest Studio apps, built on Kapso",
+  "scripts": {
+    "build": "kapso build",
+    "test": "node --test tests/*.test.js",
+    "push:dry": "kapso push --dry-run",
+    "push": "kapso push"
+  },
+  "devDependencies": {
+    "@kapso/cli": "^0.21.2",
+    "@kapso/workflows": "^0.3.1"
+  },
+  "overrides": {
+    "axios": "^1.22.0",
+    "esbuild": "^0.28.1",
+    "@oclif/core": {
+      "minimatch": "^11.0.8"
+    }
+  }
+}
